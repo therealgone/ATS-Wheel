@@ -1,34 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ta">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>15 உறவுகளின் சங்கமம் – Lucky Draw</title>
+  <meta name="theme-color" content="#2a0622" />
+  <title>15 உறவுகளின் சங்கமம் – Lucky Draw · ATS Muperum Vizha</title>
+  <link rel="icon" href="/img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-  <header>
-    <h1>15 உறவுகளின் சங்கமம்</h1>
-    <p class="sub">ATS Muperum Vizha · ஒற்றுமையில் வளர்வோம்</p>
-    <nav>
-      <button class="tab active" data-view="draw">Lucky Draw</button>
-      <button class="tab" data-view="contacts">Contacts</button>
-    </nav>
+  <header class="top">
+    <img class="corner corner-left" src="/img/sheelu.webp" alt="Dr. Sheelu" />
+    <div class="brand">
+      <img class="emblem" src="/img/emblem.webp" alt="முப்பெரும் விழா – Muperum Vizha" />
+      <h1>15 உறவுகளின் சங்கமம்</h1>
+      <p class="tagline"><span>15 People</span><i></i><span>One Family</span></p>
+    </div>
+    <img class="corner corner-right" src="/img/ats-logo.webp" alt="Ameeraga Tamil Sangam (ATS)" />
   </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="draw">Lucky Draw</button>
+    <button class="tab" data-view="contacts">Contacts</button>
+  </nav>
 
   <div class="bar">
     <span id="status">Loading…</span>
-    <button id="refresh" class="ghost">Refresh</button>
-    <a id="register" class="ghost" target="_blank" rel="noopener" hidden>Registration form ↗</a>
+    <button id="refresh" class="chip">↻ Refresh</button>
+    <a id="register" class="chip" target="_blank" rel="noopener" hidden>Registration form ↗</a>
   </div>
 
   <main>
     <section id="draw" class="view">
-      <div class="wheel-wrap">
-        <div class="pointer"></div>
-        <canvas id="wheel" width="560" height="560"></canvas>
+
+      <div class="wheel-col">
+        <div class="wheel-wrap">
+          <svg class="pointer" viewBox="0 0 40 52" aria-hidden="true">
+            <path d="M20 50 L4 12 A17 17 0 1 1 36 12 Z" fill="#f6c453" stroke="#2a0622" stroke-width="3" />
+            <circle cx="20" cy="17" r="6" fill="#2a0622" />
+          </svg>
+          <canvas id="wheel" width="640" height="640"></canvas>
+        </div>
+        <button id="spin" class="spin">SPIN<small>சுழற்று</small></button>
       </div>
-      <button id="spin" class="primary">SPIN</button>
+
     </section>
 
     <section id="contacts" class="view" hidden>
@@ -42,12 +60,19 @@
     </section>
   </main>
 
+  <footer>
+    <img class="festivals" src="/img/three-festivals.webp" alt="Pongal + Christmas + New Year" />
+    <p class="slogan">ஒற்றுமையில் வளர்வோம்</p>
+    <p class="event">Sunday, 20 December 2026 · New Dawn Private School, Muhaisnah 4, Dubai</p>
+  </footer>
+
   <dialog id="winner">
-    <p class="label">🎉 WINNER 🎉</p>
+    <p class="w-kicker">வெற்றியாளர்</p>
+    <p class="w-label">Winner</p>
     <h2 id="w-team"></h2>
-    <button id="w-show" class="ghost">Show details</button>
+    <button id="w-show" class="chip">Show details</button>
     <div id="w-details" hidden></div>
-    <form method="dialog"><button class="primary">Close</button></form>
+    <form method="dialog"><button class="spin small">Close</button></form>
   </dialog>
 
   <script type="module" src="/src/main.js"></script>

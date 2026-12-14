@@ -2,7 +2,6 @@ import { parseCSV, toTeams } from './csv.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const COLORS = ['#8b1e3f', '#d4a017', '#1f6f5c', '#c2410c', '#5b3a8c', '#0f5e9c'];
 
 let teams = [];
 let rotation = 0;
@@ -40,51 +39,91 @@ document.querySelectorAll('.tab').forEach((btn) =>
 );
 
 // ---------- Wheel ----------
+const SEGMENTS = [
+  { fill: '#561047', text: '#f6c453' },
+  { fill: '#f6c453', text: '#3d0a32' },
+  { fill: '#74195f', text: '#fbe3a1' },
+  { fill: '#3d0a32', text: '#f6c453' },
+];
+const hubLogo = new Image();
+hubLogo.src = '/img/ats-logo.webp';
+hubLogo.onload = () => drawWheel();
+
 function drawWheel() {
   const cv = $('wheel');
   const ctx = cv.getContext('2d');
-  const size = cv.width, r = size / 2;
+  const size = cv.width, c = size / 2;
+  const rimW = 22, R = c - rimW - 2;           // segment radius
   ctx.clearRect(0, 0, size, size);
 
+  // Segments
   if (!teams.length) {
-    ctx.fillStyle = '#eee';
-    ctx.beginPath(); ctx.arc(r, r, r - 4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#888'; ctx.font = '22px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('No teams yet', r, r);
-    return;
+    ctx.fillStyle = '#3d0a32';
+    ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#c9a9bf'; ctx.font = '600 24px "Noto Sans Tamil", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Waiting for registrations', c, c + 110);
+  } else {
+    const seg = (Math.PI * 2) / teams.length;
+    const fontSize = Math.max(12, Math.min(21, 300 / teams.length + 8));
+    teams.forEach((t, i) => {
+      let style = SEGMENTS[i % SEGMENTS.length];
+      if (i === teams.length - 1 && i > 0 && i % SEGMENTS.length === 0) style = SEGMENTS[2]; // no same colour next to first
+      const start = -Math.PI / 2 + i * seg;
+      ctx.beginPath();
+      ctx.moveTo(c, c);
+      ctx.arc(c, c, R, start, start + seg);
+      ctx.closePath();
+      ctx.fillStyle = style.fill;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(246,196,83,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      ctx.save();
+      ctx.translate(c, c);
+      ctx.rotate(start + seg / 2);
+      ctx.fillStyle = style.text;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const max = R - 20 - 82;
+      let fs = fontSize;
+      ctx.font = `700 ${fs}px "Noto Sans Tamil", sans-serif`;
+      const w = ctx.measureText(t.team).width;
+      if (w > max) {
+        fs = Math.max(fontSize * 0.6, (fontSize * max * 0.97) / w);
+        ctx.font = `700 ${fs}px "Noto Sans Tamil", sans-serif`;
+      }
+      let label = t.team;
+      if (ctx.measureText(label).width > max) {
+        while (label.length > 2 && ctx.measureText(label + '…').width > max) label = label.slice(0, -1);
+        label += '…';
+      }
+      ctx.fillText(label, R - 20, 0);
+      ctx.restore();
+    });
   }
 
-  const seg = (Math.PI * 2) / teams.length;
-  const fontSize = Math.max(11, Math.min(22, 300 / teams.length + 8));
-  teams.forEach((t, i) => {
-    const start = -Math.PI / 2 + i * seg;
-    ctx.beginPath();
-    ctx.moveTo(r, r);
-    ctx.arc(r, r, r - 4, start, start + seg);
-    ctx.closePath();
-    let color = COLORS[i % COLORS.length];
-    if (i === teams.length - 1 && i % COLORS.length === 0 && i > 0) color = COLORS[2]; // avoid same colour next to first
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  // Gold rim with lights
+  const g = ctx.createLinearGradient(0, 0, size, size);
+  g.addColorStop(0, '#fde7a6'); g.addColorStop(0.45, '#d99a1e'); g.addColorStop(1, '#fbd879');
+  ctx.beginPath(); ctx.arc(c, c, R + rimW / 2, 0, Math.PI * 2);
+  ctx.strokeStyle = g; ctx.lineWidth = rimW; ctx.stroke();
+  ctx.beginPath(); ctx.arc(c, c, R + 1, 0, Math.PI * 2);
+  ctx.strokeStyle = '#2a0622'; ctx.lineWidth = 2; ctx.stroke();
+  for (let k = 0; k < 28; k++) {
+    const a = (k / 28) * Math.PI * 2;
+    const x = c + Math.cos(a) * (R + rimW / 2), y = c + Math.sin(a) * (R + rimW / 2);
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = k % 2 ? '#fff7dc' : '#3d0a32'; ctx.fill();
+  }
 
-    ctx.save();
-    ctx.translate(r, r);
-    ctx.rotate(start + seg / 2);
-    ctx.fillStyle = '#fff';
-    ctx.font = `600 ${fontSize}px system-ui, sans-serif`;
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    let label = t.team;
-    while (ctx.measureText(label).width > r - 70 && label.length > 3) label = label.slice(0, -2);
-    if (label !== t.team) label = label.slice(0, -1) + '…';
-    ctx.fillText(label, r - 18, 0);
-    ctx.restore();
-  });
-
-  ctx.beginPath(); ctx.arc(r, r, 34, 0, Math.PI * 2);
-  ctx.fillStyle = '#fff'; ctx.fill();
-  ctx.strokeStyle = '#d4a017'; ctx.lineWidth = 4; ctx.stroke();
+  // Hub with ATS logo
+  const hubR = 62;
+  ctx.beginPath(); ctx.arc(c, c, hubR + 6, 0, Math.PI * 2);
+  ctx.fillStyle = '#2a0622'; ctx.fill();
+  ctx.strokeStyle = '#f6c453'; ctx.lineWidth = 4; ctx.stroke();
+  if (hubLogo.complete && hubLogo.naturalWidth) {
+    ctx.drawImage(hubLogo, c - hubR, c - hubR, hubR * 2, hubR * 2);
+  }
 }
 
 function randomIndex(n) {
@@ -157,4 +196,5 @@ function renderContacts() {
 $('search').addEventListener('input', renderContacts);
 
 drawWheel();
+document.fonts.ready.then(drawWheel);
 loadFromSheet();
