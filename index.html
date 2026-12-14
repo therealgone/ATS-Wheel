@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15 உறவுகளின் சங்கமம் – Lucky Draw</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header>
+    <h1>15 உறவுகளின் சங்கமம்</h1>
+    <p class="sub">ATS Muperum Vizha · ஒற்றுமையில் வளர்வோம்</p>
+    <nav>
+      <button class="tab active" data-view="draw">Lucky Draw</button>
+      <button class="tab" data-view="contacts">Contacts</button>
+    </nav>
+  </header>
+
+  <div class="bar">
+    <span id="status">Loading…</span>
+    <button id="refresh" class="ghost">Refresh</button>
+    <a id="register" class="ghost" target="_blank" rel="noopener" hidden>Registration form ↗</a>
+  </div>
+
+  <main>
+    <section id="draw" class="view">
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="560" height="560"></canvas>
+      </div>
+      <button id="spin" class="primary">SPIN</button>
+    </section>
+
+    <section id="contacts" class="view" hidden>
+      <input id="search" type="search" placeholder="Search team, leader or phone…" />
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Team</th><th>Leader</th><th>Phone</th><th>Members</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="winner">
+    <p class="label">🎉 WINNER 🎉</p>
+    <h2 id="w-team"></h2>
+    <button id="w-show" class="ghost">Show details</button>
+    <div id="w-details" hidden></div>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
