@@ -31,6 +31,7 @@
     <span id="status">Loading…</span>
     <button id="refresh" class="chip">↻ Refresh</button>
     <a id="register" class="chip" target="_blank" rel="noopener" hidden>Registration form ↗</a>
+    <button id="reset" class="chip" hidden>Reset winners</button>
   </div>
 
   <main>
@@ -67,12 +68,22 @@
   </footer>
 
   <dialog id="winner">
-    <p class="w-kicker">வெற்றியாளர்</p>
-    <p class="w-label">Winner</p>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="w-card" id="w-card">
+    <p class="w-congrats">வாழ்த்துகள்!<span>Congratulations</span></p>
+    <p class="w-label">வெற்றியாளர் · Winner</p>
     <h2 id="w-team"></h2>
-    <button id="w-show" class="chip">Show details</button>
+    <figure class="w-photo">
+      <img id="w-img" alt="" />
+      <div id="w-placeholder" class="w-placeholder" hidden>
+        <img src="/img/ats-logo.webp" alt="" />
+        <span>Photo not available</span>
+      </div>
+    </figure>
+    <button id="w-show" class="chip">Show more ▾</button>
     <div id="w-details" hidden></div>
-    <form method="dialog"><button class="spin small">Close</button></form>
+    <form method="dialog"><button class="spin small">Back to wheel<small>சக்கரத்திற்குத் திரும்பு</small></button></form>
+    </div>
   </dialog>
 
   <script type="module" src="/src/main.js"></script>

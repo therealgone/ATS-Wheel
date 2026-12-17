@@ -1,34 +1,66 @@
-import { parseCSV, toTeams } from './csv.js';
+import confetti from 'canvas-confetti';
+import { parseCSV, toTeams, teamKey } from './csv.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-let teams = [];
+let allTeams = [];   // every registered team (Contacts tab)
+let teams = [];      // teams still on the wheel
 let rotation = 0;
 let spinning = false;
+let lastSync = '';
+
+// Winners leave the wheel. Kept in the browser so a page reload doesn't put them back.
+const WINNERS_KEY = 'ats-uravugal-winners';
+let winners = new Set(JSON.parse(localStorage.getItem(WINNERS_KEY) || '[]'));
+const saveWinners = () => localStorage.setItem(WINNERS_KEY, JSON.stringify([...winners]));
 
 // ---------- Data ----------
-function setTeams(list, source) {
-  teams = list;
-  $('status').textContent = `${teams.length} team${teams.length === 1 ? '' : 's'} · ${source}`;
-  drawWheel();
-  renderContacts();
+const busy = () => spinning || $('winner').open;
+
+function updateStatus() {
+  const won = allTeams.filter((t) => winners.has(teamKey(t.team))).length;
+  $('status').textContent =
+    `${teams.length} team${teams.length === 1 ? '' : 's'} on the wheel` +
+    (won ? ` · ${won} won` : '') +
+    (lastSync ? ` · updated ${lastSync}` : '');
+  $('reset').hidden = winners.size === 0;
 }
 
-async function loadFromSheet() {
-  $('status').textContent = 'Loading…';
+// Rebuild the wheel from the latest data. Never while spinning or while a winner is on screen.
+function applyTeams() {
+  if (busy()) return;
+  teams = allTeams.filter((t) => !winners.has(teamKey(t.team)));
+  drawWheel();
+  renderContacts();
+  updateStatus();
+}
+
+async function loadFromSheet({ quiet = false } = {}) {
+  if (!quiet) $('status').textContent = 'Loading…';
   try {
     const r = await fetch('/api/sheet', { cache: 'no-store' });
     if (!r.ok) throw new Error(await r.text());
-    setTeams(toTeams(parseCSV(await r.text())), 'Google Sheet');
+    allTeams = toTeams(parseCSV(await r.text()));
+    lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    applyTeams();
   } catch (e) {
-    $('status').textContent = `Sheet not connected (${e.message})`;
+    if (!quiet || !allTeams.length) $('status').textContent = `Sheet not connected (${e.message})`;
   }
 }
 
 const FORM_URL = import.meta.env.VITE_FORM_URL;
 if (FORM_URL) { $('register').href = FORM_URL; $('register').hidden = false; }
-$('refresh').addEventListener('click', loadFromSheet);
+$('refresh').addEventListener('click', () => loadFromSheet());
+// New registrations show up during the event without redeploying.
+setInterval(() => loadFromSheet({ quiet: true }), 30000);
+
+$('reset').addEventListener('click', () => {
+  if (busy() || !confirm('Put all winners back on the wheel?\nவெற்றியாளர்களை மீண்டும் சக்கரத்தில் சேர்க்கவா?')) return;
+  winners = new Set();
+  saveWinners();
+  applyTeams();
+});
 
 // ---------- Tabs ----------
 document.querySelectorAll('.tab').forEach((btn) =>
@@ -133,7 +165,10 @@ function randomIndex(n) {
 }
 
 $('spin').addEventListener('click', () => {
-  if (spinning || !teams.length) return;
+  if (busy()) return;
+  // Make sure past winners are off the wheel before picking (redraws only if something changed).
+  if (teams.some((t) => winners.has(teamKey(t.team)))) applyTeams();
+  if (!teams.length) return;
   spinning = true;
   $('spin').disabled = true;
 
@@ -147,11 +182,21 @@ $('spin').addEventListener('click', () => {
   const cv = $('wheel');
   cv.style.transition = 'transform 5s cubic-bezier(0.17, 0.67, 0.12, 1)';
   cv.style.transform = `rotate(${rotation}deg)`;
-  cv.addEventListener('transitionend', () => {
+  // Finish on transitionend, with a timer as backup (e.g. if the tab was in the background).
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(backup);
     spinning = false;
     $('spin').disabled = false;
-    showWinner(teams[i]);
-  }, { once: true });
+    const t = teams[i];
+    winners.add(teamKey(t.team));
+    saveWinners();
+    showWinner(t);
+  };
+  const backup = setTimeout(finish, 5400);
+  cv.addEventListener('transitionend', finish, { once: true });
 });
 
 // ---------- Winner ----------
@@ -161,27 +206,79 @@ function teamDetails(t) {
       <dt>Team leader</dt><dd>${esc(t.leader || '—')}</dd>
       <dt>Phone</dt><dd>${t.phone ? `<a href="tel:${esc(t.phone.replace(/\s/g, ''))}">${esc(t.phone)}</a>` : '—'}</dd>
       <dt>Members</dt><dd>${t.members.length}</dd>
-      ${t.time ? `<dt>Registered</dt><dd>${esc(t.time)}</dd>` : ''}
     </dl>
     <ol class="members">${t.members.map((m) => `<li>${esc(m)}</li>`).join('')}</ol>`;
 }
 
+// Photo: the "Photo display link" first, then the proof photo file, then a placeholder.
+// (Google blocks uc?export=view inside web pages now, so the thumbnail and image-server links go first.)
+function showPhoto(t) {
+  const img = $('w-img');
+  const id = t.proofId;
+  const sources = [
+    t.photo,
+    id && `https://drive.google.com/thumbnail?id=${id}&sz=w1000`,
+    id && `https://lh3.googleusercontent.com/d/${id}=w1000`,
+    id && `https://drive.google.com/uc?export=view&id=${id}`,
+  ].filter(Boolean);
+  const next = () => {
+    const src = sources.shift();
+    if (src) { img.src = src; return; }
+    img.hidden = true;
+    $('w-placeholder').hidden = false;
+  };
+  img.hidden = false;
+  $('w-placeholder').hidden = true;
+  img.alt = `${t.team} team photo`;
+  img.onerror = next;
+  img.removeAttribute('src');
+  next();
+}
+
+// Confetti in the site's gold and plum, drawn on a canvas inside the winner screen.
+const shoot = confetti.create($('confetti'), { resize: true });
+const CONFETTI_COLORS = ['#f6c453', '#fbe3a1', '#d99a1e', '#fdf3dc', '#74195f', '#b03a8f'];
+let confettiTimer;
+function celebrate() {
+  clearInterval(confettiTimer);
+  const base = { colors: CONFETTI_COLORS, ticks: 260, gravity: 0.9, scalar: 1.05 };
+  shoot({ ...base, particleCount: 160, spread: 100, startVelocity: 48, origin: { x: 0.5, y: 0.35 } });
+  const end = Date.now() + 2600;
+  confettiTimer = setInterval(() => {
+    if (Date.now() > end) return clearInterval(confettiTimer);
+    shoot({ ...base, particleCount: 9, angle: 60, spread: 60, startVelocity: 58, origin: { x: 0, y: 0.75 } });
+    shoot({ ...base, particleCount: 9, angle: 120, spread: 60, startVelocity: 58, origin: { x: 1, y: 0.75 } });
+  }, 140);
+}
+
 function showWinner(t) {
   $('w-team').textContent = t.team;
+  showPhoto(t);
   $('w-details').innerHTML = teamDetails(t);
   $('w-details').hidden = true;
   $('w-show').hidden = false;
   $('winner').showModal();
+  $('w-card').scrollTop = 0;
+  setTimeout(celebrate, 250);
 }
 $('w-show').addEventListener('click', () => {
   $('w-details').hidden = false;
   $('w-show').hidden = true;
+  $('w-details').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
+// Back to the wheel: the winner leaves it, and any new registrations are added.
+function backToWheel() {
+  clearInterval(confettiTimer);
+  shoot.reset();
+  setTimeout(applyTeams, 0);   // after the dialog has finished closing
+}
+$('winner').addEventListener('close', backToWheel);
+$('winner').querySelector('form').addEventListener('submit', backToWheel);
 
 // ---------- Contacts ----------
 function renderContacts() {
   const q = $('search').value.trim().toLowerCase();
-  const list = teams.filter((t) => !q || [t.team, t.leader, t.phone].join(' ').toLowerCase().includes(q));
+  const list = allTeams.filter((t) => !q || [t.team, t.leader, t.phone].join(' ').toLowerCase().includes(q));
   $('rows').innerHTML = list.length
     ? list.map((t, n) => `
       <tr>

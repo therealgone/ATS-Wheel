@@ -1,63 +1,9 @@
-Timestamp,Team name,Team leader name,Phone number,Member names
-12/14/2026 10:01:00,Kaveri Kudumbam,Arun Kumar,+971 50 111 2233,"Arun
-Priya
-Kavin
-Meena
-Ravi
-Lakshmi
-Siva
-Divya
-Karthik
-Anitha
-Bala
-Geetha
-Hari
-Nila
-Sathya"
-12/14/2026 10:20:00,Muhaisnah Friends,Fathima R,+971 55 444 5566,"Fathima
-Rahim
-Selvi
-Mani
-Joseph
-Asha
-Kumar
-Revathi
-Vijay
-Uma
-Dinesh
-Malar
-Prakash
-Saranya
-Ganesh
-Kala
-Raja"
-12/14/2026 11:05:00,"Thalaimurai, Team 3",Senthil V,+971 52 777 8899,"Senthil
-Vani
-Murugan
-Pooja
-Rajesh
-Deepa
-Anand
-Sudha
-Ramesh
-Kavitha
-Suresh
-Latha
-Mohan
-Indira
-Gopal"
-12/14/2026 12:30:00,Pongal Party,Nandhini S,+971 56 222 3344,"Nandhini
-A2
-A3
-A4
-A5
-A6
-A7
-A8
-A9
-A10
-A11
-A12
-A13
-A14
-A15"
+Timestamp,Team name,Proof photo,Phone number,Team leader name,Photo display link,Member 1,Member 2,Member 3,Member 4,Member 5,Member 6,Member 7,Member 8,Member 9,Member 10,Member 11,Member 12,Member 13,Member 14,Member 15
+12/17/2026 09:00:00,test-01,https://drive.google.com/open?id=1bbN1J1mKLq8eMbP_4T8j3Y7uy_YsNNqU,+971 50 111 2233,Arun Kumar,https://drive.google.com/thumbnail?id=1bbN1J1mKLq8eMbP_4T8j3Y7uy_YsNNqU&sz=w1000,Member 1,Member 2,Member 3,Member 4,Member 5,Member 6,Member 7,Member 8,Member 9,Member 10,Member 11,Member 12,Member 13,Member 14,Member 15
+12/17/2026 09:05:00,Kaveri Kudumbam,https://drive.google.com/open?id=16E-FrV3hHxfOGbAk8dzdlEzWQHV08TJi,052 222 3344,Priya Raman,https://drive.google.com/thumbnail?id=BROKEN_ID_0000000000&sz=w1000,Kaveri 1,Kaveri 2,,Kaveri 4,Kaveri 5,Kaveri 6,Kaveri 7,Kaveri 8,Kaveri 9,Kaveri 10,Kaveri 11,Kaveri 12,Kaveri 13,Kaveri 14,Kaveri 15
+12/17/2026 09:10:00,Vaigai Sangamam,,055 333 4455,Kavin Selvam,,Vaigai 1,Vaigai 2,Vaigai 3,Vaigai 4,Vaigai 5,Vaigai 6,Vaigai 7,Vaigai 8,Vaigai 9,Vaigai 10,Vaigai 11,Vaigai 12,Vaigai 13,Vaigai 14,Vaigai 15
+12/17/2026 09:12:00,Test-01 ,https://drive.google.com/open?id=1bbN1J1mKLq8eMbP_4T8j3Y7uy_YsNNqU,000,Duplicate,https://drive.google.com/thumbnail?id=1bbN1J1mKLq8eMbP_4T8j3Y7uy_YsNNqU&sz=w1000,Dup 1,Dup 2,Dup 3,Dup 4,Dup 5,Dup 6,Dup 7,Dup 8,Dup 9,Dup 10,Dup 11,Dup 12,Dup 13,Dup 14,Dup 15
+12/17/2026 09:13:00,,,050 000 0000,No team name,,X 1,X 2,X 3,X 4,X 5,X 6,X 7,X 8,X 9,X 10,X 11,X 12,X 13,X 14,X 15
+12/17/2026 09:15:00,Thamirabarani Thozhargal,,056 444 5566,Meena Sundar,,Thamira 1,Thamira 2,Thamira 3,Thamira 4,Thamira 5,Thamira 6,Thamira 7,Thamira 8,Thamira 9,Thamira 10,Thamira 11,Thamira 12,Thamira 13,Thamira 14,Thamira 15
+12/17/2026 09:20:00,Ponni Parivaar,,050 555 6677,Lakshmi N,,Ponni 1,Ponni 2,Ponni 3,Ponni 4,Ponni 5,Ponni 6,Ponni 7,Ponni 8,Ponni 9,Ponni 10,Ponni 11,Ponni 12,Ponni 13,Ponni 14,Ponni 15
+12/17/2026 09:25:00,Kongu Koottam,,058 666 7788,Vijay Anand,,Kongu 1,Kongu 2,Kongu 3,Kongu 4,Kongu 5,Kongu 6,Kongu 7,Kongu 8,Kongu 9,Kongu 10,Kongu 11,Kongu 12,Kongu 13,Kongu 14,Kongu 15

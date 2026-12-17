@@ -21,4 +21,4 @@ npm run build
 ```
 Press **Refresh** in the app to pull the newest registrations.
 
-Do not rename the form questions (Team name, Team leader name, Phone number, Member names). The app finds the columns by those names.
+Do not rename the sheet headers (Team name, Proof photo, Phone number, Team leader name, Photo display link, Member 1 … Member 15). The app finds the columns by those names.
